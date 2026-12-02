@@ -1,0 +1,1346 @@
+/* =========================================================
+   1. COLOURS & BASICS
+   A dark "night sky" look lit by the flag's green, gold & red.
+   Change the colours here and the whole app updates.
+   ========================================================= */
+:root {
+  --bg: #07090d;
+  --text: #f5f1ea;
+  --muted: rgba(245, 241, 234, 0.62);
+  --faint: rgba(245, 241, 234, 0.38);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  /* Glass is a see-through tint, not a live blur (much cheaper to draw) */
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+
+  --green: #2fd27a;
+  --gold: #ffc53d;
+  --red: #ff5a4e;
+  --blue: #4c8dff;
+
+  --accent: var(--green); /* changed by JavaScript to match the chosen category */
+  --accent-hi: color-mix(in srgb, var(--accent) 72%, white);
+
+  --radius: 24px;
+  --shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --heading-font: "Outfit", "Noto Sans Ethiopic", system-ui, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { color-scheme: dark; }
+
+body {
+  font-family: "Inter", "Noto Sans Ethiopic", system-ui, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: color-mix(in srgb, var(--gold) 45%, transparent); }
+
+button {
+  font-family: inherit;
+  color: inherit;
+  touch-action: manipulation;          /* phones react to taps instantly (no double-tap-zoom wait) */
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.hidden { display: none !important; }
+
+/* =========================================================
+   2. ANIMATED BACKGROUND
+   Soft blobs of light in the flag colours drift slowly,
+   the flag's star turns very slowly in the middle,
+   and they shift a little when you move the mouse.
+   ========================================================= */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* PERFORMANCE: each blob is a soft radial gradient (drawn once) instead of a
+   blurred circle (a 90px blur on a huge element is very expensive).
+   They only move with transform/translate, which the GPU handles on its own. */
+.blob {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--c), transparent);
+  opacity: 0.42;
+  translate: calc(var(--px, 0) * -40px) calc(var(--py, 0) * -40px);
+  transition: translate 0.6s var(--ease-out);
+  animation: drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.b1 { --c: var(--green); top: -34vmax; left: -22vmax; }
+.b2 { --c: var(--gold);  top: 14%;    left: 26%; width: 52vmax; height: 52vmax; opacity: 0.24; animation-duration: 32s; animation-delay: -8s; }
+.b3 { --c: var(--red);   bottom: -36vmax; right: -24vmax; animation-duration: 30s; animation-delay: -14s; }
+.b4 { --c: var(--blue);  top: 38%; left: -14vmax; width: 38vmax; height: 38vmax; opacity: 0.22; animation-duration: 22s; }
+
+/* The star emblem from the flag */
+.emblem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80vw, 560px);
+  aspect-ratio: 1;
+  margin: calc(min(80vw, 560px) / -2) 0 0 calc(min(80vw, 560px) / -2);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='92' fill='none' stroke='%234c8dff' stroke-width='1.5' stroke-opacity='0.6'/%3E%3Cg stroke='%23ffc53d' stroke-width='2.5' stroke-linejoin='round' fill='none'%3E%3Cpath d='M100 40 L135.3 148.5 L42.9 81.5 L157.1 81.5 L64.7 148.5 Z'/%3E%3Cpath d='M117.6 75.7 L150 31.2 M128.5 109.3 L180.8 126.3 M100 130 L100 185 M71.5 109.3 L19.2 126.3 M82.4 75.7 L50 31.2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.07;
+  translate: calc(var(--px, 0) * 20px) calc(var(--py, 0) * 20px);
+  transition: translate 0.8s var(--ease-out);
+  animation: spin 160s linear infinite;
+  will-change: transform;
+}
+
+/* Faint grid that fades out towards the edges */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%);
+}
+
+/* Film grain, so the gradients look rich instead of flat */
+.grain {
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.06;
+  /* Static on purpose: a moving full-screen grain forces a redraw every frame */
+}
+
+/* =========================================================
+   3. TILET BAND, TOP BAR & FOOTER
+   ========================================================= */
+/* PERFORMANCE: the colours flow by SLIDING a strip twice as wide (GPU only),
+   instead of repainting the gradient every frame */
+.tilet {
+  height: 3px;
+  overflow: hidden;
+  box-shadow: 0 0 18px rgba(255, 197, 61, 0.55);
+}
+.tilet::before {
+  content: "";
+  display: block;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--gold), var(--red), var(--gold), var(--green)) 0 0 / 50% 100% repeat-x;
+  animation: slideHalf 6s linear infinite;
+  will-change: transform;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 20px;
+  animation: rise 0.8s var(--ease-out) both;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--heading-font);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.logo-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 24px -8px rgba(255, 197, 61, 0.5);
+  transition: transform 0.5s var(--spring);
+}
+.logo:hover .logo-icon { transform: rotate(-12deg) scale(1.1); }
+.logo-accent {
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--glass);
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: transform 0.35s var(--spring), background 0.2s;
+}
+.icon-btn:hover { transform: scale(1.1) rotate(6deg); background: var(--glass-strong); }
+
+footer {
+  text-align: center;
+  padding: 28px;
+  color: var(--faint);
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+/* =========================================================
+   4. LAYOUT & SCREENS
+   ========================================================= */
+.container {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px 24px;
+}
+
+/* Only the screen with the "active" class is shown */
+.screen { display: none; }
+.screen.active { display: block; animation: screenIn 0.7s var(--ease-out) both; }
+
+.card {
+  position: relative;
+  isolation: isolate;   /* keeps the card's glow layers (z-index: -1) inside the card */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32px;
+}
+
+/* =========================================================
+   5. TEXT
+   ========================================================= */
+h1, h2 {
+  font-family: var(--heading-font);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h1 { font-size: clamp(2.3rem, 6.2vw, 4.2rem); font-weight: 700; }
+
+.highlight {
+  background: linear-gradient(90deg, var(--green), var(--gold), var(--red), var(--gold), var(--green));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Gradient text can only move by repainting, so: small area, no glow filter */
+  animation: flow 6s linear infinite;
+}
+
+.eyebrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--line-strong);
+  padding: 7px 16px 7px 12px;
+  border-radius: 999px;
+  margin-bottom: 22px;
+}
+/* Little "live" dot */
+.eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+/* Its "ping" ring grows and fades (scale + opacity = GPU only) */
+.eyebrow::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: ping 2s ease-out infinite;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.65;
+  margin-top: 18px;
+}
+
+/* =========================================================
+   6. HOME SCREEN
+   Everything arrives one after the other (staggered).
+   ========================================================= */
+.hero {
+  text-align: center;
+  max-width: 760px;
+  margin: 28px auto 44px;
+}
+.hero > * { animation: rise 0.9s var(--ease-out) both; }
+.hero > :nth-child(2) { animation-delay: 0.08s; }
+.hero > :nth-child(3) { animation-delay: 0.16s; }
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+/* Glass card with a spotlight that follows the mouse
+   and a gentle 3D tilt (the --rx/--ry values come from effects.js) */
+.category-card,
+.daily-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s, border-color 0.3s;
+  cursor: pointer;
+}
+
+.category-card {
+  --accent-hi: color-mix(in srgb, var(--accent) 72%, white);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  padding: 24px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: rise 0.8s var(--ease-out) both;
+}
+.category-card:nth-child(1) { animation-delay: 0.30s; }
+.category-card:nth-child(2) { animation-delay: 0.36s; }
+.category-card:nth-child(3) { animation-delay: 0.42s; }
+.category-card:nth-child(4) { animation-delay: 0.48s; }
+.category-card:nth-child(5) { animation-delay: 0.54s; }
+.category-card:nth-child(6) { animation-delay: 0.60s; }
+
+/* Spotlight */
+.category-card::before,
+.daily-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 26%, transparent), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+/* Glowing line along the top edge */
+.category-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-hi), transparent);
+  opacity: 0.6;
+  transition: opacity 0.3s, left 0.5s var(--ease-out), right 0.5s var(--ease-out);
+}
+
+.category-card:hover,
+.daily-card:hover {
+  --lift: -6px;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--accent) 45%, black), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.category-card:hover::before,
+.daily-card:hover::before { opacity: 1; }
+.category-card:hover::after { opacity: 1; left: 0; right: 0; }
+
+.cat-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  font-size: 1.85rem;
+  border-radius: 18px;
+  margin-bottom: 10px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 35%, transparent), color-mix(in srgb, var(--accent) 8%, transparent));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 10px 30px -10px var(--accent);
+  transition: transform 0.5s var(--spring), box-shadow 0.4s;
+}
+.category-card:hover .cat-icon {
+  transform: scale(1.12) rotate(-8deg) translateZ(30px);
+  box-shadow: 0 14px 40px -8px var(--accent);
+}
+.cat-name { font-family: var(--heading-font); font-size: 1.32rem; font-weight: 600; letter-spacing: -0.01em; }
+.cat-desc { color: var(--muted); font-size: 0.95rem; }
+.cat-best {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-hi);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.how-to {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 36px;
+}
+.how-to li {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--muted);
+  animation: rise 0.8s var(--ease-out) both;
+  transition: color 0.2s, border-color 0.2s, transform 0.3s var(--spring);
+}
+.how-to li:hover { color: var(--text); border-color: var(--line-strong); transform: translateY(-2px); }
+.how-to li:nth-child(1) { animation-delay: 0.70s; }
+.how-to li:nth-child(2) { animation-delay: 0.76s; }
+.how-to li:nth-child(3) { animation-delay: 0.82s; }
+.how-to li:nth-child(4) { animation-delay: 0.88s; }
+
+/* =========================================================
+   7. BUTTONS & PILLS
+   ========================================================= */
+.btn {
+  position: relative;
+  overflow: hidden;
+  font-size: 1.02rem;
+  font-weight: 700;
+  border-radius: 16px;
+  padding: 15px 26px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.3s var(--spring), box-shadow 0.3s, background 0.2s;
+}
+.btn:active { transform: scale(0.96); }
+
+.btn-primary {
+  color: #04140b;
+  background: linear-gradient(135deg, #5ef0a0, var(--green) 55%, #1aa85d);
+  box-shadow: 0 12px 32px -10px rgba(47, 210, 122, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+/* A light "sheen" sweeps across on hover */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s var(--ease-out);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -10px rgba(47, 210, 122, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.btn-primary:hover::after { left: 130%; }
+
+.btn-secondary {
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--line-strong);
+}
+.btn-secondary:hover { transform: translateY(-2px); background: var(--glass-strong); }
+
+.btn-wide { width: 100%; margin-top: 16px; animation: rise 0.5s var(--ease-out) both; }
+
+.text-btn {
+  background: var(--glass);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  justify-self: start;   /* stay on the left inside the grid */
+  transition: color 0.2s, border-color 0.2s, transform 0.3s var(--spring);
+}
+.text-btn:hover { color: var(--red); border-color: color-mix(in srgb, var(--red) 50%, transparent); transform: translateX(-3px); }
+
+.pill {
+  display: inline-block;
+  background: var(--glass);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pill-points {
+  color: var(--gold);
+  box-shadow: 0 0 24px -6px rgba(255, 197, 61, 0.5);
+}
+.pill-points.bump { animation: bump 0.6s var(--spring); }
+
+/* Click ripple (added by effects.js) */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 60%);
+  transform: scale(0);
+  pointer-events: none;
+  animation: ripple 0.7s var(--ease-out) forwards;
+}
+
+/* =========================================================
+   8. QUIZ SCREEN
+   ========================================================= */
+/* The quiz is designed to fit on one laptop screen without scrolling */
+#quiz-screen { max-width: 780px; margin: 0 auto; }
+
+/* Three columns: Quit | mascot | points */
+.quiz-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.quiz-card { padding: 24px 28px; }
+/* Coloured glow behind the whole card in the category colour */
+.quiz-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 70%, transparent), transparent 40%, transparent 70%, rgba(255, 197, 61, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.cat-label { color: var(--accent-hi); }
+
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 14px;
+}
+
+.timer {
+  font-variant-numeric: tabular-nums;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+.timer b { color: var(--text); }
+.timer.danger {
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 50%, transparent);
+  box-shadow: 0 0 20px -4px var(--red);
+  animation: pulse 0.6s infinite;
+}
+.timer.danger b { color: var(--red); }
+
+.timer-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.timer-fill {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent-hi), var(--gold));
+  border-radius: 999px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 70%, transparent);
+  /* PERFORMANCE: the bar shrinks with scaleX (set in script.js), which the GPU
+     animates on its own. Animating "width" would re-layout the page every frame. */
+  transform-origin: left center;
+  transition: transform 1s linear;
+  will-change: transform;
+  overflow: hidden;
+}
+/* Shimmer running along the bar */
+.timer-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  width: 40%;
+  animation: shimmer 1.6s linear infinite;
+}
+.timer-fill.danger {
+  background: linear-gradient(90deg, #ff8a5c, var(--red));
+  box-shadow: 0 0 18px var(--red);
+}
+
+.streak {
+  color: #ffb25c;
+  background: rgba(255, 140, 50, 0.14);
+  border: 1px solid rgba(255, 140, 50, 0.35);
+  box-shadow: 0 0 22px -4px rgba(255, 140, 50, 0.6);
+  padding: 3px 12px;
+  border-radius: 999px;
+  animation: pop 0.5s var(--spring);
+}
+
+/* Progress: one glowing segment per question */
+.dots {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0 0;
+}
+.dot {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.4s, box-shadow 0.4s, transform 0.4s var(--spring);
+}
+.dot.current { background: var(--gold); box-shadow: 0 0 12px var(--gold); transform: scaleY(1.6); animation: breathe 1.4s ease-in-out infinite; }
+.dot.right   { background: var(--green); box-shadow: 0 0 10px color-mix(in srgb, var(--green) 70%, transparent); }
+.dot.wrong   { background: var(--red); box-shadow: 0 0 10px color-mix(in srgb, var(--red) 70%, transparent); }
+
+#question-text {
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin: 20px 0 20px;
+}
+/* JavaScript re-adds this class for every new question to replay the animation */
+#question-text.visible { animation: rise 0.6s var(--ease-out) both; }
+
+/* 2 × 2 grid of answers on wider screens (1 column on phones, see section 13) */
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.answer-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  font-size: 1.02rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: transform 0.3s var(--spring), border-color 0.2s, background 0.2s, box-shadow 0.3s, opacity 0.3s;
+  /* Each answer slides in a bit later than the one before */
+  animation: rise 0.55s var(--ease-out) both;
+  animation-delay: 0.1s;
+}
+.answer-btn:nth-child(2) { animation-delay: 0.16s; }
+.answer-btn:nth-child(3) { animation-delay: 0.22s; }
+.answer-btn:nth-child(4) { animation-delay: 0.28s; }
+
+.answer-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: rgba(255, 197, 61, 0.07);
+  box-shadow: 0 12px 30px -14px rgba(255, 197, 61, 0.6);
+  transform: translateY(-3px);
+}
+.answer-btn:hover:not(:disabled) .key { background: var(--gold); color: #1a1205; }
+.answer-btn:disabled { cursor: default; }
+
+/* The little "1, 2, 3, 4" badge */
+.key {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* After answering */
+.answer-btn.correct {
+  background: rgba(47, 210, 122, 0.12);
+  border-color: var(--green);
+  box-shadow: 0 0 30px -6px rgba(47, 210, 122, 0.6);
+  animation: pop 0.5s var(--spring), glowRing 0.9s ease-out;
+}
+.answer-btn.correct .key { background: var(--green); color: #04140b; border-color: transparent; }
+
+.answer-btn.wrong {
+  background: rgba(255, 90, 78, 0.12);
+  border-color: var(--red);
+  box-shadow: 0 0 30px -8px rgba(255, 90, 78, 0.6);
+  animation: wobble 0.55s ease;
+}
+.answer-btn.wrong .key { background: var(--red); color: #fff; border-color: transparent; }
+
+/* "animation: none" is needed, otherwise the slide-in animation keeps opacity at 1 */
+.answer-btn.faded { opacity: 0.35; animation: none; filter: saturate(0.4); }
+
+.fact {
+  position: relative;
+  margin-top: 16px;
+  padding: 14px 18px 14px 20px;
+  line-height: 1.6;
+  color: var(--text);
+  background: linear-gradient(90deg, rgba(255, 197, 61, 0.12), rgba(255, 197, 61, 0.03));
+  border: 1px solid rgba(255, 197, 61, 0.22);
+  border-radius: 16px;
+  overflow: hidden;
+  animation: rise 0.5s var(--ease-out) both;
+}
+.fact::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--gold);
+  box-shadow: 0 0 14px var(--gold);
+}
+
+/* Whole card reacts: green flash when right, red flash + shake when wrong */
+/* PERFORMANCE: the glow is drawn once on ::after and only its opacity is
+   animated, instead of animating a big blurry box-shadow (repaint every frame) */
+.quiz-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 60px 4px var(--flash, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.quiz-card.flash-right::after { --flash: rgba(47, 210, 122, 0.45); animation: flash 0.9s ease-out; }
+.quiz-card.shake::after       { --flash: rgba(255, 90, 78, 0.4);  animation: flash 0.9s ease-out; }
+.quiz-card.shake { animation: shake 0.45s ease; }
+
+/* ---------- Mascot ---------- */
+.mascot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;   /* lets the speech bubble shrink inside the grid */
+}
+.mascot-face {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  font-size: 1.75rem;
+  border-radius: 50%;
+  animation: bob 3s ease-in-out infinite;
+}
+/* Spinning rainbow ring around the face (dark centre + colourful edge) */
+.mascot-face::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, #0e1218 91%, transparent 93%),
+    conic-gradient(var(--green), var(--gold), var(--red), var(--blue), var(--green));
+  animation: spin 4s linear infinite;
+}
+.mascot-face::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -2;
+  border-radius: 50%;
+  background: conic-gradient(var(--green), var(--gold), var(--red), var(--blue), var(--green));
+  filter: blur(12px);
+  opacity: 0.6;
+}
+.mascot-face { isolation: isolate; }
+.mascot-face.happy { animation: jump 0.7s var(--spring); }
+.mascot-face.sad   { animation: wobble 0.6s ease; }
+
+.bubble {
+  position: relative;
+  background: var(--glass-strong);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 9px 15px;
+  font-weight: 600;
+  font-size: 0.93rem;
+  line-height: 1.35;
+  box-shadow: var(--shadow);
+  transform-origin: left center;
+  animation: bubbleIn 0.5s var(--spring);
+}
+/* Little triangle pointing at the face */
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: rgba(40, 44, 50, 0.95);
+  border-left: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* =========================================================
+   9. RESULT SCREEN
+   ========================================================= */
+.result-card {
+  max-width: 660px;
+  margin: 16px auto 0;
+  text-align: center;
+  overflow: hidden;
+}
+/* A slow rotating light behind the result */
+.result-card::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  margin-left: -300px;
+  z-index: -1;
+  background: conic-gradient(from 0deg, transparent, rgba(255, 197, 61, 0.14), transparent 30%, rgba(47, 210, 122, 0.12), transparent 60%, rgba(255, 90, 78, 0.1), transparent);
+  animation: spin 18s linear infinite;
+  pointer-events: none;
+}
+.result-card > * { animation: rise 0.7s var(--ease-out) both; }
+.result-card > :nth-child(2) { animation-delay: 0.05s; }
+.result-card > :nth-child(3) { animation-delay: 0.12s; }
+.result-card > :nth-child(4) { animation-delay: 0.18s; }
+.result-card > :nth-child(5) { animation-delay: 0.24s; }
+.result-card > :nth-child(6) { animation-delay: 0.30s; }
+.result-card > :nth-child(7) { animation-delay: 0.36s; }
+.result-card > :nth-child(8) { animation-delay: 0.42s; }
+.result-card > :nth-child(9) { animation-delay: 0.48s; }
+
+.result-card h1 { font-size: clamp(2rem, 5vw, 3rem); }
+
+.result-emoji {
+  font-size: 4.2rem;
+  filter: drop-shadow(0 10px 30px rgba(255, 197, 61, 0.45));
+  animation: jump 0.9s var(--spring) both !important;
+}
+
+.badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #ffe08a, var(--gold));
+  color: #1a1205;
+  font-weight: 800;
+  padding: 7px 18px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  box-shadow: 0 0 30px -4px rgba(255, 197, 61, 0.8);
+  animation: pop 0.5s var(--spring), pulse 1.5s 0.5s infinite !important;
+}
+
+.stars {
+  font-size: 2.3rem;
+  margin: 14px 0 8px;
+  letter-spacing: 8px;
+}
+.stars span {
+  display: inline-block;
+  filter: drop-shadow(0 0 12px rgba(255, 197, 61, 0.7));
+  animation: starIn 0.7s var(--spring) both;
+  animation-delay: 0.4s;
+}
+.stars span:nth-child(2) { animation-delay: 0.6s; }
+.stars span:nth-child(3) { animation-delay: 0.8s; }
+/* Unearned stars: no pop-in (its end state would undo the fade) */
+.stars .off { filter: grayscale(1) brightness(0.6); opacity: 0.25; animation: none; }
+
+.emoji-grid {
+  font-size: 1.3rem;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0 26px;
+}
+.stat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 6px;
+  transition: transform 0.3s var(--spring), border-color 0.2s;
+}
+.stat:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+.stat span {
+  display: block;
+  font-family: var(--heading-font);
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.65));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stat small { color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* =========================================================
+   10. EFFECTS: confetti canvas, floating points, falling emoji, toast
+   ========================================================= */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;   /* clicks go "through" the canvas */
+  z-index: 50;
+}
+
+.float-points {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  font-family: var(--heading-font);
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(180deg, #fff3c4, var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 197, 61, 0.8));
+  animation: floatUp 1.2s var(--ease-out) forwards;
+}
+
+.falling-emoji {
+  position: fixed;
+  top: -60px;
+  z-index: 60;
+  pointer-events: none;
+  font-size: 2.2rem;
+  animation: fall linear forwards;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translate(-50%, 120px) scale(0.9);
+  background: rgba(20, 24, 30, 0.85);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text);
+  padding: 13px 24px;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  z-index: 70;
+  transition: transform 0.5s var(--spring);
+}
+.toast.show { transform: translate(-50%, 0) scale(1); }
+
+/* =========================================================
+   11. ANIMATIONS
+   ========================================================= */
+@keyframes rise {
+  from { opacity: 0; translate: 0 22px; filter: blur(8px); }
+  to   { opacity: 1; translate: 0 0;    filter: none; }
+}
+/* No blur here: blurring the whole screen is heavy, and its parts already
+   blur in one by one with "rise" */
+@keyframes screenIn {
+  from { opacity: 0; translate: 0 18px; scale: 0.985; }
+  to   { opacity: 1; translate: 0 0;    scale: 1; }
+}
+@keyframes pop {
+  0%   { scale: 0.88; }
+  60%  { scale: 1.05; }
+  100% { scale: 1; }
+}
+@keyframes bump {
+  0%   { scale: 1; }
+  40%  { scale: 1.22; box-shadow: 0 0 40px rgba(255, 197, 61, 0.9); }
+  100% { scale: 1; }
+}
+@keyframes bubbleIn {
+  from { opacity: 0; scale: 0.7; translate: -8px 0; }
+  to   { opacity: 1; scale: 1;   translate: 0 0; }
+}
+@keyframes starIn {
+  from { opacity: 0; scale: 0; rotate: -120deg; }
+  to   { opacity: 1; scale: 1; rotate: 0deg; }
+}
+@keyframes wobble {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -4deg; }
+  40% { rotate: 3deg; }
+  60% { rotate: -2deg; }
+  80% { rotate: 1deg; }
+}
+@keyframes shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -10px 0; }
+  40% { translate: 9px 0; }
+  60% { translate: -6px 0; }
+  80% { translate: 4px 0; }
+}
+@keyframes flash {
+  25%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes glowRing {
+  from { outline: 2px solid rgba(47, 210, 122, 0.8); outline-offset: 0; }
+  to   { outline: 2px solid rgba(47, 210, 122, 0); outline-offset: 12px; }
+}
+@keyframes jump {
+  0%, 100% { translate: 0 0; scale: 1; }
+  40% { translate: 0 -18px; scale: 1.12; }
+  70% { translate: 0 0; scale: 0.95; }
+}
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@keyframes pulse {
+  50% { scale: 1.06; }
+}
+@keyframes breathe {
+  50% { opacity: 0.55; }
+}
+@keyframes ping {
+  0%   { opacity: 0.8; scale: 1; }
+  80%, 100% { opacity: 0; scale: 3.2; }
+}
+@keyframes ripple {
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes floatUp {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  20%  { opacity: 1; transform: translate(-50%, -10px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -100px) scale(1); }
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+@keyframes flow {
+  to { background-position: 200% 0; }
+}
+@keyframes shimmer {
+  from { translate: -100% 0; }
+  to   { translate: 350% 0; }
+}
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+@keyframes drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(8vw, 6vh) scale(1.12); }
+  100% { transform: translate(-6vw, 10vh) scale(0.95); }
+}
+@keyframes slideHalf {
+  to { transform: translateX(-50%); }
+}
+
+/* People who turn off animations in their device settings get a calmer app */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   12. DAILY CHALLENGE, 50/50 LIFELINE, REVIEW
+   ========================================================= */
+
+/* ---------- Daily Challenge card (home screen) ---------- */
+/* Glass card with a glowing border that spins around it */
+.daily-card {
+  --accent: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 22px 26px;
+  text-align: left;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  box-shadow: 0 30px 70px -30px rgba(255, 197, 61, 0.45);
+  animation: rise 0.8s 0.22s var(--ease-out) both;
+}
+/* PERFORMANCE: the spinning border is a big rainbow square that ROTATES behind
+   the card (a GPU-only animation). The card's dark fill (::before) covers all
+   of it except a 1px edge, which is what you see as the glowing border. */
+.daily-card::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: 50%;
+  left: 50%;
+  width: calc(100% + 120px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(var(--green), var(--gold), var(--red), var(--blue), var(--green));
+  animation: spin 6s linear infinite;
+  will-change: transform;
+}
+.daily-card::before {
+  inset: 1px;
+  border-radius: calc(var(--radius) - 1px);
+  opacity: 1;
+  background:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 197, 61, 0.12), transparent 45%),
+    linear-gradient(120deg, rgb(22, 26, 32), rgb(14, 17, 22));
+}
+.daily-card.done {
+  --accent: var(--green);
+  box-shadow: 0 30px 70px -30px rgba(47, 210, 122, 0.45);
+}
+.daily-card.done::after {
+  animation: none;
+  background: linear-gradient(120deg, var(--green), rgba(47, 210, 122, 0.2));
+}
+.daily-card.done::before {
+  background:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(47, 210, 122, 0.12), transparent 45%),
+    linear-gradient(120deg, rgb(18, 30, 24), rgb(14, 17, 22));
+}
+.daily-card > span:not(.ripple) { position: relative; }
+.daily-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 2.1rem;
+  background: linear-gradient(145deg, rgba(255, 197, 61, 0.3), rgba(255, 197, 61, 0.05));
+  border: 1px solid rgba(255, 197, 61, 0.35);
+  border-radius: 20px;
+  transition: transform 0.5s var(--spring);
+}
+.daily-card:hover .daily-icon { transform: rotate(-10deg) scale(1.1); }
+.daily-card.done .daily-icon {
+  background: linear-gradient(145deg, rgba(47, 210, 122, 0.3), rgba(47, 210, 122, 0.05));
+  border-color: rgba(47, 210, 122, 0.35);
+}
+.daily-text { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.daily-title { font-family: var(--heading-font); font-size: 1.4rem; font-weight: 600; letter-spacing: -0.01em; }
+.daily-desc { color: var(--muted); }
+.daily-streak {
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffb25c;
+  background: rgba(255, 140, 50, 0.14);
+  border: 1px solid rgba(255, 140, 50, 0.3);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.daily-cta {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: #1a1205;
+  background: linear-gradient(135deg, #ffe08a, var(--gold));
+  padding: 11px 20px;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px -8px rgba(255, 197, 61, 0.75);
+  transition: transform 0.3s var(--spring);
+}
+.daily-card:hover .daily-cta { transform: translateX(4px); }
+.daily-card.done .daily-cta {
+  color: #04140b;
+  background: linear-gradient(135deg, #5ef0a0, var(--green));
+  box-shadow: 0 10px 28px -8px rgba(47, 210, 122, 0.75);
+}
+
+/* ---------- 50/50 lifeline ---------- */
+.meta-right { display: flex; align-items: center; gap: 10px; }
+
+.fifty-btn {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #9cc0ff;
+  background: rgba(76, 141, 255, 0.12);
+  border: 1px solid rgba(76, 141, 255, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: transform 0.3s var(--spring), box-shadow 0.3s;
+}
+.fifty-btn:hover:not(:disabled) { transform: scale(1.08); box-shadow: 0 0 20px -4px var(--blue); }
+.fifty-btn:disabled { opacity: 0.3; cursor: default; }
+.fifty-btn.used { text-decoration: line-through; }
+
+/* Answers removed by the 50/50: they dissolve away */
+.answer-btn.removed {
+  opacity: 0.2;
+  text-decoration: line-through;
+  animation: none;
+  filter: blur(1.5px) grayscale(1);
+  scale: 0.97;
+  transition: opacity 0.5s, filter 0.5s, scale 0.5s var(--ease-out);
+}
+
+/* ---------- Results: review ---------- */
+.review {
+  text-align: left;
+  margin-bottom: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+.review summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 14px 18px;
+  transition: background 0.2s;
+}
+.review summary:hover { background: rgba(255, 255, 255, 0.04); }
+.review[open] .review-list li { animation: rise 0.4s var(--ease-out) both; }
+.review-list {
+  list-style: none;
+  max-height: 260px;      /* scroll inside the box if there are many */
+  overflow-y: auto;
+  padding: 0 18px 12px;
+}
+.review-list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.review-q { font-weight: 600; margin-bottom: 4px; }
+.review-wrong { color: #ff8a80; text-decoration: line-through; }
+.review-wrong.timeout { text-decoration: none; }
+.review-right { color: var(--green); font-weight: 600; }
+
+/* Slim custom scrollbar */
+.review-list::-webkit-scrollbar { width: 6px; }
+.review-list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+
+/* =========================================================
+   13. PHONES
+   ========================================================= */
+@media (max-width: 560px) {
+  .card { padding: 22px 18px; }
+  .hero { margin: 16px auto 30px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .quiz-meta { font-size: 0.88rem; }
+  .result-actions .btn { width: 100%; }
+
+  /* Phones: daily card stacks vertically */
+  .daily-card { flex-direction: column; align-items: flex-start; text-align: left; }
+  .daily-cta { align-self: stretch; text-align: center; }
+
+  /* Phones: answers in one column */
+  .answers { grid-template-columns: 1fr; gap: 10px; }
+
+  /* Phones: Quit and points on the first row, mascot on its own row below */
+  .quiz-top { grid-template-columns: 1fr auto; }
+  .mascot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  /* Phones: fewer background layers keeps scrolling smooth */
+  .b4, .grid-lines { display: none; }
+}
+
+/* =========================================================
+   14. LITE MODE
+   effects.js adds the "lite" class on slower devices (few CPU cores, little
+   memory, or Data Saver on). The look stays the same, but the never-ending
+   background animations stop, so the device can spend its power on the game.
+   ========================================================= */
+.lite .blob,
+.lite .emblem,
+.lite .tilet::before,
+.lite .highlight,
+.lite .daily-card::after,
+.lite .result-card::before,
+.lite .mascot-face:not(.happy):not(.sad),
+.lite .mascot-face::before,
+.lite .timer-fill::after,
+.lite .eyebrow::after {
+  animation: none;
+}
+.lite .blob, .lite .emblem { transition: none; }

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ethio Quiz — How well do you know Ethiopia?</title>
+  <meta name="description" content="A fun quiz about Ethiopia: history, people, culture & food, geography and sports. 10 random questions every game!">
+  <meta name="theme-color" content="#07090d">
+
+  <!-- What people see when they share the link on social media -->
+  <meta property="og:title" content="Ethio Quiz 🇪🇹">
+  <meta property="og:description" content="How well do you know Ethiopia? Play 10 quick questions and beat your friends' score!">
+
+  <!-- Little icon in the browser tab (an emoji drawn with SVG, no image file needed) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+
+  <!-- Fonts: Outfit for headings, Inter for text, Noto Sans Ethiopic for Amharic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- PERFORMANCE: fonts load in the background ("print" → "all" trick), so the page
+       shows instantly with system fonts and swaps in the nice ones when they arrive.
+       The Ethiopic font only downloads the letters of "እንኳን ደህና መጡ" (text=...), not the whole alphabet. -->
+  <link rel="stylesheet" media="print" onload="this.media='all'"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'"
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@600&display=swap&text=እንኳን%20ደህና%20መጡ">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@600&display=swap">
+  </noscript>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Canvas that the confetti is drawn on (covers the whole screen) -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Animated background: drifting lights in the flag colours + the flag's star -->
+  <div id="bg" class="bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="blob b4"></div>
+    <div class="emblem"></div>
+    <div class="grid-lines"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- Colourful woven band inspired by Ethiopian "tilet" borders -->
+  <div class="tilet"></div>
+
+  <header class="topbar">
+    <button id="logo" class="logo" aria-label="Go to home screen">
+      <span class="logo-icon">☕</span>
+      <span>Ethio<span class="logo-accent">Quiz</span></span>
+    </button>
+    <button id="sound-btn" class="icon-btn" aria-label="Turn sound on or off">🔊</button>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================== HOME SCREEN ===================== -->
+    <section id="home-screen" class="screen active">
+      <div class="hero">
+        <p class="eyebrow">እንኳን ደህና መጡ · Welcome</p>
+        <h1>How well do you know <span class="highlight">Ethiopia</span>?</h1>
+        <p class="subtitle">
+          Pick a category and answer 10 random questions.
+          Be quick and keep a streak going to earn bonus points!
+        </p>
+      </div>
+
+      <!-- Daily Challenge: same 10 questions for everyone, once a day (filled in by renderDaily in script.js) -->
+      <button id="daily-card" class="daily-card"></button>
+
+      <!-- Category cards are created by JavaScript (see renderCategories in script.js) -->
+      <div id="category-grid" class="category-grid"></div>
+
+      <ul class="how-to">
+        <li>⚡ Faster answers = more points</li>
+        <li>🔥 3 in a row = streak bonus</li>
+        <li>🎯 One 50/50 per game</li>
+        <li>⌨️ Press 1–4 to answer</li>
+      </ul>
+    </section>
+
+    <!-- ===================== QUIZ SCREEN ===================== -->
+    <section id="quiz-screen" class="screen">
+      <!-- Top row: Quit | mascot who reacts to every answer | points -->
+      <div class="quiz-top">
+        <button id="quit-btn" class="text-btn">← Quit</button>
+        <div class="mascot">
+          <div id="mascot-face" class="mascot-face" aria-hidden="true">🙂</div>
+          <!-- aria-live: screen readers read out each reaction ("Correct!", "Time's up!") -->
+          <div id="mascot-bubble" class="bubble" aria-live="polite">Let's go!</div>
+        </div>
+        <span id="points" class="pill pill-points">⭐ 0</span>
+      </div>
+
+      <div id="quiz-card" class="card quiz-card">
+        <div class="quiz-meta">
+          <span><span id="quiz-category" class="cat-label">📜 History</span> · <span id="question-number">1 of 10</span></span>
+          <span id="streak" class="streak hidden">🔥 3 streak</span>
+          <span class="meta-right">
+            <!-- Lifeline: removes two wrong answers, once per game -->
+            <button id="fifty-btn" class="fifty-btn" title="Remove two wrong answers (once per game)">🎯 50/50</button>
+            <span id="timer" class="timer">⏱ <b id="timer-text">20</b>s</span>
+          </span>
+        </div>
+
+        <!-- Time left bar -->
+        <div class="timer-bar"><div id="timer-fill" class="timer-fill"></div></div>
+
+        <!-- One dot per question: turns green or red as you answer -->
+        <div id="dots" class="dots"></div>
+
+        <h2 id="question-text">Question text</h2>
+
+        <div id="answers" class="answers"></div>
+
+        <div id="fact" class="fact hidden"></div>
+
+        <button id="next-btn" class="btn btn-primary btn-wide hidden">Next question →</button>
+      </div>
+    </section>
+
+    <!-- ===================== RESULT SCREEN ===================== -->
+    <section id="result-screen" class="screen">
+      <div class="card result-card">
+        <div id="new-best" class="badge hidden">🏆 New high score!</div>
+        <div id="result-emoji" class="result-emoji">🎉</div>
+        <h1 id="result-title">Great job!</h1>
+        <p id="result-message" class="subtitle"></p>
+
+        <div id="stars" class="stars"></div>
+
+        <!-- 🟩🟥 one square per question, also used when sharing -->
+        <div id="emoji-grid" class="emoji-grid"></div>
+
+        <div class="stats">
+          <div class="stat"><span id="stat-correct">0/10</span><small>Correct</small></div>
+          <div class="stat"><span id="stat-points">0</span><small>Points</small></div>
+          <div class="stat"><span id="stat-streak">0</span><small>Best streak</small></div>
+          <div class="stat"><span id="stat-best">0</span><small id="stat-best-label">High score</small></div>
+        </div>
+
+        <!-- The questions you got wrong, with the right answers (click to open) -->
+        <details id="review" class="review">
+          <summary id="review-title">📖 What you missed</summary>
+          <ol id="review-list" class="review-list"></ol>
+        </details>
+
+        <div class="result-actions">
+          <button id="again-btn" class="btn btn-primary">🔄 Play again</button>
+          <button id="home-btn" class="btn btn-secondary">🗂️ Other categories</button>
+          <button id="share-btn" class="btn btn-secondary">📤 Share score</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>Made with ❤️ and lots of ☕ · Ethio Quiz</footer>
+
+  <!-- Small pop-up message (e.g. "Copied!") -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Order matters: questions and effects first, then the game that uses them -->
+  <script src="questions.js"></script>
+  <script src="effects.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
