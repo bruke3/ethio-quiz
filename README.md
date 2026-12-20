@@ -2,6 +2,8 @@
 
 **How well do you know Ethiopia?** A fast, fun quiz about Ethiopian history, people, culture & food, geography and sports, with 251 questions, a Daily Challenge and plenty of confetti.
 
+The quiz is in **Amharic (አማርኛ)**. The earlier English version is kept in `english-original/`.
+
 Built with plain **HTML, CSS and JavaScript**. No frameworks, no build step, nothing to install.
 
 > 🔗 **Play it:** `https://<your-username>.github.io/<repo-name>/` *(replace with your link after turning on GitHub Pages, see below)*
@@ -65,8 +67,10 @@ The scripts load in that order, so `script.js` can use what the first two define
 Open `questions.js`, find a category and add a line:
 
 ```js
-{ q: "Your question?", options: ["RIGHT answer", "wrong", "wrong", "wrong"], fact: "A fun fact." },
+{ q: "ጥያቄ?", options: ["ትክክለኛው መልስ", "ስህተት", "ስህተት", "ስህተት"], fact: "አስገራሚ እውነታ።" },
 ```
+
+For dates, write `ዓ.ም.` for the Ethiopian calendar and `እ.ኤ.አ.` for the Gregorian one.
 
 Always put the **right answer first**. The game shuffles the options for you.
 

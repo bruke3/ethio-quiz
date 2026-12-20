@@ -1,31 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="am">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ethio Quiz — How well do you know Ethiopia?</title>
-  <meta name="description" content="A fun quiz about Ethiopia: history, people, culture & food, geography and sports. 10 random questions every game!">
+  <title>ኢትዮ ኩዊዝ — ኢትዮጵያን ምን ያህል ያውቋታል?</title>
+  <meta name="description" content="ስለ ኢትዮጵያ ታሪክ፣ ታዋቂ ሰዎች፣ ባህልና ምግብ፣ መልክዓ ምድርና ስፖርት አዝናኝ የጥያቄ ጨዋታ። በእያንዳንዱ ጨዋታ 10 ጥያቄዎች!">
   <meta name="theme-color" content="#07090d">
 
   <!-- What people see when they share the link on social media -->
-  <meta property="og:title" content="Ethio Quiz 🇪🇹">
-  <meta property="og:description" content="How well do you know Ethiopia? Play 10 quick questions and beat your friends' score!">
+  <meta property="og:title" content="ኢትዮ ኩዊዝ 🇪🇹">
+  <meta property="og:description" content="ኢትዮጵያን ምን ያህል ያውቋታል? 10 ፈጣን ጥያቄዎችን ይመልሱና የጓደኞችዎን ነጥብ ይብለጡ!">
 
   <!-- Little icon in the browser tab (an emoji drawn with SVG, no image file needed) -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
 
-  <!-- Fonts: Outfit for headings, Inter for text, Noto Sans Ethiopic for Amharic -->
+  <!-- Fonts: Noto Sans Ethiopic for Amharic; Outfit & Inter for numbers and Latin letters -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- PERFORMANCE: fonts load in the background ("print" → "all" trick), so the page
-       shows instantly with system fonts and swaps in the nice ones when they arrive.
-       The Ethiopic font only downloads the letters of "እንኳን ደህና መጡ" (text=...), not the whole alphabet. -->
+       shows instantly with system fonts and swaps in the nice ones when they arrive. -->
   <link rel="stylesheet" media="print" onload="this.media='all'"
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" media="print" onload="this.media='all'"
-        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@600&display=swap&text=እንኳን%20ደህና%20መጡ">
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap">
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap">
   </noscript>
 
   <link rel="stylesheet" href="style.css">
@@ -50,11 +49,11 @@
   <div class="tilet"></div>
 
   <header class="topbar">
-    <button id="logo" class="logo" aria-label="Go to home screen">
+    <button id="logo" class="logo" aria-label="ወደ መነሻ ገጽ">
       <span class="logo-icon">☕</span>
-      <span>Ethio<span class="logo-accent">Quiz</span></span>
+      <span>ኢትዮ<span class="logo-accent">ኩዊዝ</span></span>
     </button>
-    <button id="sound-btn" class="icon-btn" aria-label="Turn sound on or off">🔊</button>
+    <button id="sound-btn" class="icon-btn" aria-label="ድምፅ ማብሪያ ወይም ማጥፊያ">🔊</button>
   </header>
 
   <main class="container">
@@ -62,11 +61,11 @@
     <!-- ===================== HOME SCREEN ===================== -->
     <section id="home-screen" class="screen active">
       <div class="hero">
-        <p class="eyebrow">እንኳን ደህና መጡ · Welcome</p>
-        <h1>How well do you know <span class="highlight">Ethiopia</span>?</h1>
+        <p class="eyebrow">እንኳን ደህና መጡ</p>
+        <h1><span class="highlight">ኢትዮጵያን</span> ምን ያህል ያውቋታል?</h1>
         <p class="subtitle">
-          Pick a category and answer 10 random questions.
-          Be quick and keep a streak going to earn bonus points!
+          ምድብ ይምረጡና 10 ጥያቄዎችን ይመልሱ።
+          ፈጥነው በተከታታይ በትክክል ሲመልሱ ተጨማሪ ነጥብ ያገኛሉ!
         </p>
       </div>
 
@@ -77,10 +76,10 @@
       <div id="category-grid" class="category-grid"></div>
 
       <ul class="how-to">
-        <li>⚡ Faster answers = more points</li>
-        <li>🔥 3 in a row = streak bonus</li>
-        <li>🎯 One 50/50 per game</li>
-        <li>⌨️ Press 1–4 to answer</li>
+        <li>⚡ ፈጣን መልስ = ብዙ ነጥብ</li>
+        <li>🔥 3 በተከታታይ = ጉርሻ ነጥብ</li>
+        <li>🎯 በጨዋታ አንድ 50/50</li>
+        <li>⌨️ ለመመለስ 1–4 ይጫኑ</li>
       </ul>
     </section>
 
@@ -88,23 +87,23 @@
     <section id="quiz-screen" class="screen">
       <!-- Top row: Quit | mascot who reacts to every answer | points -->
       <div class="quiz-top">
-        <button id="quit-btn" class="text-btn">← Quit</button>
+        <button id="quit-btn" class="text-btn">← አቋርጥ</button>
         <div class="mascot">
           <div id="mascot-face" class="mascot-face" aria-hidden="true">🙂</div>
           <!-- aria-live: screen readers read out each reaction ("Correct!", "Time's up!") -->
-          <div id="mascot-bubble" class="bubble" aria-live="polite">Let's go!</div>
+          <div id="mascot-bubble" class="bubble" aria-live="polite">እንጀምር!</div>
         </div>
         <span id="points" class="pill pill-points">⭐ 0</span>
       </div>
 
       <div id="quiz-card" class="card quiz-card">
         <div class="quiz-meta">
-          <span><span id="quiz-category" class="cat-label">📜 History</span> · <span id="question-number">1 of 10</span></span>
-          <span id="streak" class="streak hidden">🔥 3 streak</span>
+          <span><span id="quiz-category" class="cat-label">📜 ታሪክ</span> · <span id="question-number">1 ከ 10</span></span>
+          <span id="streak" class="streak hidden">🔥 3 በተከታታይ</span>
           <span class="meta-right">
             <!-- Lifeline: removes two wrong answers, once per game -->
-            <button id="fifty-btn" class="fifty-btn" title="Remove two wrong answers (once per game)">🎯 50/50</button>
-            <span id="timer" class="timer">⏱ <b id="timer-text">20</b>s</span>
+            <button id="fifty-btn" class="fifty-btn" title="ሁለት የተሳሳቱ መልሶችን ያስወግዳል (በጨዋታ አንድ ጊዜ)">🎯 50/50</button>
+            <span id="timer" class="timer">⏱ <b id="timer-text">20</b> ሰከንድ</span>
           </span>
         </div>
 
@@ -114,22 +113,22 @@
         <!-- One dot per question: turns green or red as you answer -->
         <div id="dots" class="dots"></div>
 
-        <h2 id="question-text">Question text</h2>
+        <h2 id="question-text">ጥያቄ</h2>
 
         <div id="answers" class="answers"></div>
 
         <div id="fact" class="fact hidden"></div>
 
-        <button id="next-btn" class="btn btn-primary btn-wide hidden">Next question →</button>
+        <button id="next-btn" class="btn btn-primary btn-wide hidden">ቀጣይ ጥያቄ →</button>
       </div>
     </section>
 
     <!-- ===================== RESULT SCREEN ===================== -->
     <section id="result-screen" class="screen">
       <div class="card result-card">
-        <div id="new-best" class="badge hidden">🏆 New high score!</div>
+        <div id="new-best" class="badge hidden">🏆 አዲስ ከፍተኛ ነጥብ!</div>
         <div id="result-emoji" class="result-emoji">🎉</div>
-        <h1 id="result-title">Great job!</h1>
+        <h1 id="result-title">ጎበዝ!</h1>
         <p id="result-message" class="subtitle"></p>
 
         <div id="stars" class="stars"></div>
@@ -138,29 +137,29 @@
         <div id="emoji-grid" class="emoji-grid"></div>
 
         <div class="stats">
-          <div class="stat"><span id="stat-correct">0/10</span><small>Correct</small></div>
-          <div class="stat"><span id="stat-points">0</span><small>Points</small></div>
-          <div class="stat"><span id="stat-streak">0</span><small>Best streak</small></div>
-          <div class="stat"><span id="stat-best">0</span><small id="stat-best-label">High score</small></div>
+          <div class="stat"><span id="stat-correct">0/10</span><small>ትክክል</small></div>
+          <div class="stat"><span id="stat-points">0</span><small>ነጥብ</small></div>
+          <div class="stat"><span id="stat-streak">0</span><small>ምርጥ ተከታታይ</small></div>
+          <div class="stat"><span id="stat-best">0</span><small id="stat-best-label">ከፍተኛ ነጥብ</small></div>
         </div>
 
         <!-- The questions you got wrong, with the right answers (click to open) -->
         <details id="review" class="review">
-          <summary id="review-title">📖 What you missed</summary>
+          <summary id="review-title">📖 ያመለጡዎት</summary>
           <ol id="review-list" class="review-list"></ol>
         </details>
 
         <div class="result-actions">
-          <button id="again-btn" class="btn btn-primary">🔄 Play again</button>
-          <button id="home-btn" class="btn btn-secondary">🗂️ Other categories</button>
-          <button id="share-btn" class="btn btn-secondary">📤 Share score</button>
+          <button id="again-btn" class="btn btn-primary">🔄 እንደገና ይጫወቱ</button>
+          <button id="home-btn" class="btn btn-secondary">🗂️ ሌሎች ምድቦች</button>
+          <button id="share-btn" class="btn btn-secondary">📤 ነጥብ ያጋሩ</button>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer>Made with ❤️ and lots of ☕ · Ethio Quiz</footer>
+  <footer>በ❤️ እና በብዙ ☕ የተሠራ · ኢትዮ ኩዊዝ</footer>
 
   <!-- Small pop-up message (e.g. "Copied!") -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

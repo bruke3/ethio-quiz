@@ -15,7 +15,7 @@ const POINTS_PER_SECOND_LEFT = 5;   // speed bonus
 const STREAK_BONUS = 50;            // extra points from 3 correct in a row
 
 // The Daily Challenge isn't in CATEGORIES, so we describe it here
-const DAILY = { id: "daily", name: "Daily Challenge", icon: "🗓️", color: "#2c6fc4" };
+const DAILY = { id: "daily", name: "የዕለቱ ፈተና", icon: "🗓️", color: "#2c6fc4" };
 
 
 // ---------------------------------------------------------
@@ -23,57 +23,57 @@ const DAILY = { id: "daily", name: "Daily Challenge", icon: "🗓️", color: "#
 // A random line is picked each time, so it stays fresh.
 // ---------------------------------------------------------
 const START_LINES = [
-  "Let's go! Show me what you know 💪",
-  "Coffee is ready, brain is ready? ☕",
-  "Ishi! 10 questions, no pressure... 😅",
-  "I believe in you! Mostly. 😄"
+  "እንጀምር! እስቲ እውቀትዎን ያሳዩን 💪",
+  "ቡናው ደርሷል፤ አእምሮስ ዝግጁ ነው? ☕",
+  "እሺ! 10 ጥያቄ ብቻ፤ ምንም ጭንቀት የለም... 😅",
+  "እተማመንብዎታለሁ! በአብዛኛው። 😄"
 ];
 
 const DAILY_START_LINES = [
-  "Daily Challenge! Everyone gets these same questions today 🗓️",
-  "One try only today — make it count! 🎯",
-  "Your friends are playing these too... no pressure 👀"
+  "የዕለቱ ፈተና! ዛሬ ለሁሉም ሰው ጥያቄው አንድ ነው 🗓️",
+  "ዛሬ ያለው አንድ ዕድል ብቻ ነው፤ ይጠቀሙበት! 🎯",
+  "ጓደኞችዎም እነዚህኑ እየተጫወቱ ነው... አይጨነቁ 👀"
 ];
 
 const CORRECT_LINES = [
-  "Gobez! (Well done!) 🎉",
-  "Betam konjo! That was beautiful ✨",
-  "Menelik II would be proud! 👑",
-  "Big brain energy! 🧠",
-  "You're on fire like berbere! 🌶️",
-  "Correct! Somebody get this person some buna ☕",
-  "Wow! Did you live in Aksum? 🏛️",
-  "Yes! Eskista dance time! 💃🏾"
+  "ጎበዝ! 🎉",
+  "በጣም ቆንጆ! ግሩም መልስ ✨",
+  "አፄ ምኒልክ ይኮሩብዎታል! 👑",
+  "አእምሮ ማለት ይህ ነው! 🧠",
+  "እንደ በርበሬ እያቃጠሉ ነው! 🌶️",
+  "ትክክል! ኧረ ቡና ይቅረብ ☕",
+  "ዋው! አክሱም ዘመን ነበሩ እንዴ? 🏛️",
+  "አዎ! አሁን እስክስታ ነው! 💃🏾"
 ];
 
 const WRONG_LINES = [
-  "Ayyy... even Kaldi's goats knew that one 🐐",
-  "Oops! That answer needs more berbere 🌶️",
-  "Wah wah... the injera is disappointed 🫓",
-  "Lucy waited 3.2 million years for THAT? 🦴",
-  "Nope! But you look great trying 😅",
-  "Close... in another universe 🌌",
-  "That answer took the wrong bus to Merkato 🚌",
-  "Don't worry, I won't tell your grandmother 🤫"
+  "አይይ... ይህንንስ የካልዲ ፍየሎችም ያውቁታል 🐐",
+  "ውይ! ይህ መልስ በርበሬ ይጎድለዋል 🌶️",
+  "ወይ ጉድ... እንጀራው አዘነ 🫓",
+  "ሉሲ 3.2 ሚሊዮን ዓመት የጠበቀችው ይህንን ነው? 🦴",
+  "አይደለም! ግን ሙከራው ያምራል 😅",
+  "ተቃርበዋል... በሌላ ዓለም ቢሆን 🌌",
+  "ይህ መልስ ወደ መርካቶ ሲሄድ አውቶቡስ ተሳስቷል 🚌",
+  "አይዞን፣ ለአያትዎ አልናገርም 🤫"
 ];
 
 const TIMEOUT_LINES = [
-  "Hellooo? Did you fall asleep? 😴",
-  "Too slow! The coffee got cold ☕🥶",
-  "Time's up! Were you making injera? 🫓",
-  "The timer won that one ⏰"
+  "ሄሎ? እንቅልፍ ወሰደዎት እንዴ? 😴",
+  "ዘገዩ! ቡናው ቀዘቀዘ ☕🥶",
+  "ሰዓቱ አለቀ! እንጀራ እየጋገሩ ነበር? 🫓",
+  "ይህንን ሰዓቱ አሸነፈ ⏰"
 ];
 
 const STREAK_LINES = [
-  "STREAK! You're unstoppable 🔥",
-  "Like Haile Gebrselassie — nobody can catch you! 🏃🏾",
-  "Hat-trick! The crowd goes wild 📣"
+  "በተከታታይ! የሚያቆምዎት የለም 🔥",
+  "እንደ ኃይሌ ገብረሥላሴ፤ ማንም አይደርስብዎትም! 🏃🏾",
+  "ሐትሪክ! ደጋፊው ጮኸ 📣"
 ];
 
 const FIFTY_LINES = [
-  "Poof! Two wrong answers gone 🎯",
-  "Now it's a coin flip... choose wisely 🪙",
-  "I helped. You're welcome. 😎"
+  "ብን! ሁለት የተሳሳቱ መልሶች ጠፉ 🎯",
+  "አሁን ከሁለት አንዱ ነው... አስበው ይምረጡ 🪙",
+  "ረዳሁ። ምንም አይደል። 😎"
 ];
 
 const MASCOT_FACES = { idle: "🙂", happy: "🤩", sad: "🫣", sleepy: "😴", fire: "🥳", wink: "😉" };
@@ -175,13 +175,13 @@ function mascotSays(mood, text) {
 function shareText(text) {
   const fullText = text + "\n" + window.location.href;
   if (navigator.share) {
-    navigator.share({ title: "Ethio Quiz", text: fullText }).catch(function () {});
+    navigator.share({ title: "ኢትዮ ኩዊዝ", text: fullText }).catch(function () {});
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(fullText).then(function () {
-      showToast("📋 Copied! Paste it to your friends");
+      showToast("📋 ተቀድቷል! ለጓደኞችዎ ይላኩት");
     });
   } else {
-    showToast("Sharing isn't supported in this browser");
+    showToast("ይህ ብሮውዘር ማጋራትን አይደግፍም");
   }
 }
 
@@ -258,13 +258,13 @@ function saveDailyResult(result) {
 }
 
 // The text people share, e.g.
-//   Ethio Quiz Daily 🗓️ 2026-11-28
+//   ኢትዮ ኩዊዝ የዕለቱ ፈተና 🗓️ 2026-11-28
 //   🟩🟩🟥🟩🟩🟩🟥🟩🟩🟩
-//   8/10 · 1650 pts
+//   8/10 · 1650 ነጥብ
 function dailyShareText(result) {
-  return "Ethio Quiz Daily 🗓️ " + todayKey() + "\n" +
+  return "ኢትዮ ኩዊዝ የዕለቱ ፈተና 🗓️ " + todayKey() + "\n" +
     result.grid + "\n" +
-    result.correct + "/" + QUESTIONS_PER_GAME + " · " + result.points + " pts";
+    result.correct + "/" + QUESTIONS_PER_GAME + " · " + result.points + " ነጥብ";
 }
 
 
@@ -275,28 +275,28 @@ function renderDaily() {
   const card = $("daily-card");
   const today = getTodaysDaily();
   const streak = getDailyStreak();
-  const streakHtml = streak > 0 ? '<span class="daily-streak">🔥 ' + streak + "-day streak</span>" : "";
+  const streakHtml = streak > 0 ? '<span class="daily-streak">🔥 ' + streak + " ተከታታይ ቀን</span>" : "";
 
   if (today) {
     card.classList.add("done");
     card.innerHTML =
       '<span class="daily-icon">✅</span>' +
       '<span class="daily-text">' +
-        '<span class="daily-title">Daily Challenge done!</span>' +
-        '<span class="daily-desc">' + today.grid + " &nbsp;" + today.correct + "/" + QUESTIONS_PER_GAME + " · New questions tomorrow</span>" +
+        '<span class="daily-title">የዕለቱን ፈተና ጨርሰዋል!</span>' +
+        '<span class="daily-desc">' + today.grid + " &nbsp;" + today.correct + "/" + QUESTIONS_PER_GAME + " · ነገ አዲስ ጥያቄዎች ይጠብቁዎታል</span>" +
         streakHtml +
       "</span>" +
-      '<span class="daily-cta">📤 Share result</span>';
+      '<span class="daily-cta">📤 ውጤት ያጋሩ</span>';
   } else {
     card.classList.remove("done");
     card.innerHTML =
       '<span class="daily-icon">🗓️</span>' +
       '<span class="daily-text">' +
-        '<span class="daily-title">Daily Challenge</span>' +
-        '<span class="daily-desc">Same 10 questions for everyone today. One try — then compare with friends!</span>' +
+        '<span class="daily-title">የዕለቱ ፈተና</span>' +
+        '<span class="daily-desc">ዛሬ ለሁሉም ሰው ተመሳሳይ 10 ጥያቄዎች። አንድ ጊዜ ብቻ ይሞክሩ፤ ከዚያ ከጓደኞችዎ ጋር ይወዳደሩ!</span>' +
         streakHtml +
       "</span>" +
-      '<span class="daily-cta">Play today →</span>';
+      '<span class="daily-cta">ዛሬ ይጫወቱ →</span>';
   }
 }
 
@@ -314,7 +314,7 @@ function renderCategories() {
       '<span class="cat-icon">' + category.icon + "</span>" +
       '<span class="cat-name">' + category.name + "</span>" +
       '<span class="cat-desc">' + category.description + "</span>" +
-      '<span class="cat-best">' + (best ? "🏆 High score: " + best : "✨ Not played yet") + "</span>";
+      '<span class="cat-best">' + (best ? "🏆 ከፍተኛ ነጥብ፦ " + best : "✨ ገና አልተጫወቱም") + "</span>";
 
     card.addEventListener("click", function () {
       playClickSound();
@@ -401,7 +401,7 @@ function showQuestion() {
   const question = game.questions[game.index];
   game.answered = false;
 
-  $("question-number").textContent = (game.index + 1) + " of " + game.questions.length;
+  $("question-number").textContent = (game.index + 1) + " ከ " + game.questions.length;
   $("fifty-btn").disabled = game.fiftyUsed;
 
   // Highlight the current dot
@@ -570,7 +570,7 @@ function handleCorrect(button) {
 
   if (game.streak >= 3) {
     const streak = $("streak");
-    streak.textContent = "🔥 " + game.streak + " in a row!";
+    streak.textContent = "🔥 " + game.streak + " በተከታታይ!";
     streak.classList.remove("hidden");
     replayAnimation(streak, "streak");
     playStreakSound();
@@ -627,7 +627,7 @@ function finishQuestion(isCorrect, chosenOption) {
 
   const nextButton = $("next-btn");
   const isLast = game.index === game.questions.length - 1;
-  nextButton.textContent = isLast ? "See my results 🏁" : "Next question →";
+  nextButton.textContent = isLast ? "ውጤቴን አሳይ 🏁" : "ቀጣይ ጥያቄ →";
   nextButton.classList.remove("hidden");
   nextButton.focus({ preventScroll: true });
 
@@ -666,20 +666,20 @@ function showResults() {
   // Messages depending on how many were right
   let emoji, title, message, stars;
   if (correct === total) {
-    emoji = "👑"; title = "Legend of Aksum!"; stars = 3;
-    message = "A perfect score! The emperors would put your face on a coin.";
+    emoji = "👑"; title = "የአክሱም ጀግና!"; stars = 3;
+    message = "ሁሉንም መልሰዋል! ነገሥታቱ ምስልዎን በሳንቲም ላይ ይቀርጹት ነበር።";
   } else if (correct >= 8) {
-    emoji = "🌟"; title = "Gobez! Brilliant!"; stars = 3;
-    message = "You really know your stuff. A perfect score is so close!";
+    emoji = "🌟"; title = "ጎበዝ! ድንቅ ነው!"; stars = 3;
+    message = "በእርግጥም ያውቃሉ። ሙሉ ነጥብ ለማግኘት ትንሽ ነው የቀረዎት!";
   } else if (correct >= 5) {
-    emoji = "☕"; title = "Not bad at all!"; stars = 2;
-    message = "Solid game! Grab another buna and go again.";
+    emoji = "☕"; title = "ምንም አይልም!"; stars = 2;
+    message = "ጥሩ ጨዋታ ነበር! አንድ ቡና ይጠጡና እንደገና ይሞክሩ።";
   } else if (correct >= 2) {
-    emoji = "🐐"; title = "Kaldi's goats are worried"; stars = 1;
-    message = "Check what you missed below — you'll be surprised how fast you learn!";
+    emoji = "🐐"; title = "የካልዲ ፍየሎች ተጨንቀዋል"; stars = 1;
+    message = "ያመለጡዎትን ከታች ይመልከቱ፤ በምን ያህል ፍጥነት እንደሚማሩ ይገረማሉ!";
   } else {
-    emoji = "🦴"; title = "Even Lucy scored more!"; stars = 0;
-    message = "And she's 3.2 million years old. Rematch? 😄";
+    emoji = "🦴"; title = "ሉሲ እንኳ ትበልጣለች!"; stars = 0;
+    message = "ያውም የ3.2 ሚሊዮን ዓመት ሰው ናት። እንደገና እንሞክር? 😄";
   }
 
   // Daily Challenge: save today's result (only the first try counts)
@@ -689,16 +689,16 @@ function showResults() {
     if (!getTodaysDaily()) {
       saveDailyResult({ grid: grid, correct: correct, points: game.points });
     }
-    $("stat-best-label").textContent = "Day streak";
+    $("stat-best-label").textContent = "ተከታታይ ቀናት";
     $("stat-best").textContent = "🔥 " + getDailyStreak();
-    $("again-btn").textContent = "🎲 Play the Mix round";
+    $("again-btn").textContent = "🎲 ድብልቁን ይጫወቱ";
   } else {
     const oldBest = getHighScore(game.category.id);
     isNewBest = game.points > oldBest && game.points > 0;
     if (isNewBest) saveHighScore(game.category.id, game.points);
-    $("stat-best-label").textContent = "High score";
+    $("stat-best-label").textContent = "ከፍተኛ ነጥብ";
     $("stat-best").textContent = Math.max(oldBest, game.points);
-    $("again-btn").textContent = "🔄 Play again";
+    $("again-btn").textContent = "🔄 እንደገና ይጫወቱ";
   }
 
   $("result-emoji").textContent = emoji;
@@ -745,7 +745,7 @@ function renderReview() {
   }
   review.classList.remove("hidden");
   review.open = false; // start closed
-  $("review-title").textContent = "📖 What you missed (" + missed.length + ") — tap to learn";
+  $("review-title").textContent = "📖 ያመለጡዎት (" + missed.length + ") — ለማየት ይንኩ";
 
   missed.forEach(function (r) {
     const item = document.createElement("li");
@@ -757,7 +757,7 @@ function renderReview() {
     const yours = document.createElement("p");
     if (r.chosen === null) {
       yours.className = "review-wrong timeout";
-      yours.textContent = "⏰ No answer (time ran out)";
+      yours.textContent = "⏰ መልስ አልተሰጠም (ሰዓቱ አለቀ)";
     } else {
       yours.className = "review-wrong";
       yours.textContent = "❌ " + r.chosen;
@@ -779,9 +779,9 @@ function shareScore() {
     return;
   }
   shareText(
-    "Ethio Quiz 🇪🇹 " + game.category.icon + " " + game.category.name + "\n" +
+    "ኢትዮ ኩዊዝ 🇪🇹 " + game.category.icon + " " + game.category.name + "\n" +
     getEmojiGrid() + "\n" +
-    game.correctCount + "/" + game.questions.length + " · " + game.points + " pts — can you beat me?"
+    game.correctCount + "/" + game.questions.length + " · " + game.points + " ነጥብ — ትበልጡኛላችሁ?"
   );
 }
 
